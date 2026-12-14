@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF2F4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Goal Sprint">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23FFFFFF'/%3E%3Crect x='3' y='3' width='42' height='42' rx='7' fill='none' stroke='%2314202B' stroke-width='3'/%3E%3Cpath d='M17 3 V45 M31 3 V45 M3 17 H45 M3 31 H45' stroke='%2314202B' stroke-width='1.8'/%3E%3Crect x='18.5' y='18.5' width='11' height='11' fill='%23C2271B'/%3E%3C/svg%3E">
+<title>Goal Sprint — 2027 3×3 Board</title>
+<meta name="claude:search" content="Goal Sprint is a 2027 3 by 3 life-goals board shaped like the viral goal-setting carousel. A full 9 by 9 grid: eight life areas — Sleep, Movement, Nutrition, Focus, Mindset, Relationships, Finances, Digital habits — each named in red in the center of its own 3 by 3 square, surrounding a center statement, 2027 is my best year yet. Every habit box is editable; tap an area to write its eight habits big. Saves in this browser; print view shows the full board on one page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+/* Layout: board-first planner. Brand header with logo, summary tiles, view switch (Full board / One area), the 9x9 board (default) or one big 3x3 square, how-it-works steps, backup/reset. */
+:root{
+  --bg:#EEF2F4; --surface:#FFFFFF; --surface-2:#F2F6F8; --ink:#14202B; --muted:#4E6274;
+  --line:#9FB8C9; --line-soft:#CBD9E3; --accent:#0E7A6B; --accent-ink:#FFFFFF; --accent-soft:#DDF0EA;
+  --good:#14663C; --good-soft:#E1F3E8; --warn:#9A4A08; --warn-soft:#FBF0DC;
+  --danger:#AC241C; --danger-soft:#FAEAE8; --red:#C2271B;
+  --radius:14px; --radius-sm:9px;
+  --font-display:"Space Grotesk","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1218; --surface:#141E28; --surface-2:#1A2734; --ink:#E8EFF5; --muted:#9DB2C4;
+    --line:#38536E; --line-soft:#26394C; --accent:#35BEA5; --accent-ink:#04211B; --accent-soft:#123129;
+    --good:#63D695; --good-soft:#14301F; --warn:#F2B45C; --warn-soft:#35260E;
+    --danger:#FF9187; --danger-soft:#3A201C; --red:#FF9187;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1218; --surface:#141E28; --surface-2:#1A2734; --ink:#E8EFF5; --muted:#9DB2C4;
+  --line:#38536E; --line-soft:#26394C; --accent:#35BEA5; --accent-ink:#04211B; --accent-soft:#123129;
+  --good:#63D695; --good-soft:#14301F; --warn:#F2B45C; --warn-soft:#35260E;
+  --danger:#FF9187; --danger-soft:#3A201C; --red:#FF9187;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body)}
+.wrap{
+  max-width:940px;margin-inline:auto;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-block:20px 40px;
+  display:flex;flex-direction:column;gap:20px;
+}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+h1{font-size:1.8rem;letter-spacing:-.01em;line-height:1.1}
+h2{font-size:1.15rem;margin-bottom:4px}
+p{margin:0}
+.sub{color:var(--muted);font-size:.92rem;margin-top:4px;max-width:56ch}
+.today-line{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;margin-top:6px}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.brand{display:flex;gap:14px;align-items:center}
+.brand-mark{flex:none;color:var(--ink);display:flex}
+section{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px}
+.section-head{margin-bottom:12px}
+.section-note{color:var(--muted);font-size:.88rem}
+a{color:var(--accent);font-weight:600}
+/* buttons */
+.btn{
+  font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);
+  border-radius:var(--radius-sm);padding:9px 16px;display:inline-flex;align-items:center;gap:7px;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-danger{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
+.btn-sm{padding:6px 11px;font-size:.83rem}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px}
+.tile .num{font-family:var(--font-display);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .lbl{color:var(--muted);font-size:.8rem;margin-top:2px}
+/* view switch + area tabs/chips */
+.switch-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.switch-group{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.switch-group .btn{border-radius:999px;border-color:transparent}
+.area-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.board-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.area-tab{
+  font:inherit;font-size:.83rem;font-weight:600;cursor:pointer;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px;display:inline-flex;align-items:center;gap:7px;
+}
+.area-tab:hover{background:var(--surface-2)}
+.area-tab.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.area-tab .cnt{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums}
+.area-tab.active .cnt{background:var(--surface);color:var(--accent)}
+.area-tab .mini-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.area-tab .mini-dot.empty{background:transparent;border:1.5px solid var(--muted)}
+.area-tab.active .mini-dot{background:var(--accent-ink)}
+.area-tab.active .mini-dot.empty{border-color:var(--accent-ink)}
+/* the big 3x3 (one-area writing view) */
+.focus-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--surface);
+  border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:14px;
+}
+.cell{
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  aspect-ratio:1;display:flex;padding:4px;min-width:0;
+}
+.cell:nth-child(3n){border-right:none}
+.cell:nth-child(n+7){border-bottom:none}
+.cell textarea,.cell input{
+  flex:1;width:100%;min-width:0;border:none;background:transparent;resize:none;
+  font:inherit;color:var(--ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;
+  padding:6px;overflow:hidden;cursor:text;
+}
+.cell textarea{font-weight:600;font-size:clamp(.78rem,3.4vw,1.05rem);line-height:1.3}
+.cell input{font-weight:700;font-family:var(--font-display);font-size:clamp(.8rem,3.4vw,1.05rem);color:var(--red)}
+.cell.center-cell{background:var(--surface-2)}
+.focus-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px;white-space:nowrap;
+}
+.pill.good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.focus-nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+/* full 9x9 board */
+.board-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px}
+.board-grid{
+  display:grid;grid-template-columns:repeat(9,minmax(80px,1fr));gap:0;background:var(--surface);
+  border:2px solid var(--ink);min-width:780px;
+}
+.bcell{
+  border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+  aspect-ratio:1;display:flex;padding:3px;min-width:0;overflow:hidden;
+}
+.bcell:nth-child(9n){border-right:none}
+.bcell:nth-child(n+73){border-bottom:none}
+.bcell.block-right{border-right:2px solid var(--ink)}
+.bcell.block-bottom{border-bottom:2px solid var(--ink)}
+.bcell.block-tl{border-radius:4px 0 0 0}.bcell.block-tr{border-radius:0 4px 0 0}
+.bcell.block-bl{border-radius:0 0 0 4px}.bcell.block-br{border-radius:0 0 0 4px}
+.bcell textarea,.bcell input{
+  flex:1;width:100%;min-width:0;border:none;background:transparent;resize:none;
+  font:inherit;color:var(--ink);text-align:center;padding:4px;overflow:hidden;cursor:text;
+}
+.bcell textarea{font-size:.8rem;line-height:1.25;font-weight:500}
+.bcell-name{align-items:center;justify-content:center;background:var(--surface)}
+.bcell-name input{
+  color:var(--red);font-weight:700;font-family:var(--font-display);font-size:.82rem;
+  cursor:text;padding:2px;
+}
+.bcell-name input::placeholder{color:var(--red);opacity:.55}
+.bcell-name input:hover{color:var(--accent)}
+.bcell-label{align-items:center;justify-content:center;text-align:center;background:var(--surface)}
+.bcell-label span{
+  font-size:.74rem;font-weight:600;color:var(--ink);line-height:1.2;
+  padding:2px 3px;overflow:hidden;
+}
+.bcell.center-cell{background:var(--surface-2);align-items:center;justify-content:center}
+.bcell.center-cell textarea{
+  color:var(--red);font-weight:700;font-family:var(--font-display);font-size:.92rem;line-height:1.3;
+  display:flex;align-items:center;justify-content:center;
+}
+.focus-hint{color:var(--muted);font-size:.85rem;margin-top:10px}
+/* how it works */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:.92rem}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps .n{
+  flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.steps .done-step .n{background:var(--good)}
+.steps .done-step .t{color:var(--muted)}
+/* backup & misc */
+textarea.box{
+  font:inherit;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px;width:100%;min-height:84px;resize:vertical;
+}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.banner{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:12px 16px;
+}
+.banner p{font-size:.9rem}
+.note-bar{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn);border-radius:var(--radius-sm);padding:10px 14px;font-size:.88rem}
+.error-text{color:var(--danger);font-size:.85rem}
+.ok-text{color:var(--good);font-size:.85rem}
+.confirm-row{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  background:var(--danger-soft);border:1px solid var(--danger);border-radius:var(--radius-sm);padding:9px 12px;
+}
+.confirm-row .msg{font-weight:600;color:var(--danger);font-size:.88rem}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* print: just the board */
+@media print{
+  body{background:#fff;color:#000}
+  .wrap{max-width:none;padding:0;gap:0}
+  header,.brand,.tiles,.switch-row,.board-chips,.focus-nav,.focus-hint,.focus-meta,.section-head,section:not(#boardSection),.banner,.note-bar,.no-print{display:none !important}
+  #boardSection{border:none;padding:0;background:#fff}
+  #focusWrap{display:none !important}
+  #boardWrap{display:block !important}
+  .board-scroll{overflow:visible}
+  .board-grid{min-width:0;width:100%}
+  .bcell{border-color:#bbb}
+  .bcell-name input,.bcell.center-cell textarea{color:#C2271B}
+  .bcell textarea,.bcell input{background:transparent !important}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+<div class="wrap">
+  <header class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="52" height="52" viewBox="0 0 48 48" role="img" aria-label="Goal Sprint logo: a 3 by 3 grid with a red center square">
+        <rect x="2" y="2" width="44" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M17.3 2 V46 M32.7 2 V46 M2 17.3 H46 M2 32.7 H46" stroke="currentColor" stroke-width="1.6"/>
+        <rect x="18.3" y="18.3" width="11.4" height="11.4" style="fill:var(--red)"/>
+      </svg>
+    </span>
+    <span>
+      <p class="eyebrow">2027 planner</p>
+      <h1>Goal Sprint</h1>
+      <p class="sub">Your 2027 3×3 board — one center statement, eight areas, eight simple habits in each. Type right into the boxes.</p>
+      <p class="today-line" id="todayLine"></p>
+    </span>
+  </header>
+
+  <div id="storageNote" class="note-bar" hidden>Saving between visits is unavailable in this browser view, so changes last only for this session. Use <strong>Copy backup</strong> below to keep a copy you can paste back later.</div>
+  <div id="examplesBanner"></div>
+
+  <div class="tiles" id="summaryTiles" aria-label="Summary"></div>
+
+  <div class="switch-row no-print">
+    <div class="switch-group" role="group" aria-label="Board view">
+      <button type="button" class="btn btn-ghost btn-sm" id="viewBtnBoard" aria-pressed="true">Full board</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="viewBtnFocus" aria-pressed="false">One area</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="printBtn" title="Print or save the full board as PDF">Print board</button>
+    </div>
+    <span class="pill" id="savedPill" aria-live="polite">Saved</span>
+  </div>
+
+  <section id="boardSection" aria-labelledby="boardH">
+    <div class="section-head no-print">
+      <h2 id="boardH">Your board</h2>
+      <p class="section-note" id="boardHint">The full 9×9 board, like the carousel.</p>
+    </div>
+
+    <div id="boardWrap">
+      <div class="board-scroll"><div class="board-grid" id="boardGrid"></div></div>
+      <p class="focus-hint no-print">Every box is yours to write in. The red names rename their area everywhere; the small black labels in the center mirror them. Double-click a red name — or tap a chip below — to write that area's habits big. On a phone, swipe sideways to see the right-hand columns.</p>
+      <div class="board-chips no-print" id="boardChips" aria-label="Open an area to write big"></div>
+    </div>
+
+    <div id="focusWrap" hidden>
+      <div class="area-tabs no-print" id="areaTabs" role="tablist" aria-label="Life areas"></div>
+      <div class="focus-grid" id="focusGrid"></div>
+      <p class="focus-meta" id="focusMeta"></p>
+      <p class="focus-hint">Tap any box and type. The middle box is the area name — rename it any time. Start with actions you control: simple, specific, daily.</p>
+      <div class="focus-nav no-print">
+        <button type="button" class="btn btn-ghost btn-sm" id="prevAreaBtn">← Previous area</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="nextAreaBtn">Next area →</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="howH" class="no-print">
+    <div class="section-head">
+      <h2 id="howH">How this board works</h2>
+      <p class="section-note">The five steps from the carousel, with your progress as you go.</p>
+    </div>
+    <ol class="steps" id="stepsList"></ol>
+  </section>
+
+  <section aria-labelledby="backupH" class="no-print">
+    <div class="section-head">
+      <h2 id="backupH">Backup &amp; reset</h2>
+      <p class="section-note">Your board lives in this browser only, on this device. Copy a backup now and then, and paste it back here on your other device to keep phone and laptop in sync.</p>
+    </div>
+    <div class="stack">
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" type="button" id="copyBackupBtn">Copy backup</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="importBtn">Import backup</button>
+      </div>
+      <div class="field">
+        <label for="backupText">Backup data (paste or import here)</label>
+        <textarea class="box" id="backupText" placeholder='{"center":"2027 is my best year yet","areas":[...]}'></textarea>
+      </div>
+      <p id="backupMsg" aria-live="polite"></p>
+      <div id="resetZone"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "goal-sprint-3x3-v1";
+  var AREA_COUNT = 8;
+  /* Board layout: block index (by*3+bx) -> area index. Center block (4) holds the statement. */
+  var BLOCK_AREA = [0, 1, 2, 3, null, 4, 5, 6, 7];
+
+  /* ---------- storage ---------- */
+  var storageOK = true;
+  try { localStorage.setItem("__gs_test__", "1"); localStorage.removeItem("__gs_test__"); }
+  catch (e) { storageOK = false; }
+
+  function save(){
+    if (!storageOK) return;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); flashSaved(); }
+    catch (e) {
+      storageOK = false;
+      var n = document.getElementById("storageNote"); if (n) n.hidden = false;
+    }
+  }
+  var saveTimer = null;
+  function saveSoon(){
+    var p = document.getElementById("savedPill");
+    if (p) p.textContent = "Saving…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 250);
+  }
+  function flashSaved(){
+    var p = document.getElementById("savedPill");
+    if (!p) return;
+    p.textContent = "Saved ✓";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ p.textContent = "Saved"; }, 1200);
+  }
+  function load(){
+    if (storageOK) {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.areas) && parsed.areas.length === AREA_COUNT) return normalize(parsed);
+        }
+      } catch (e) { /* fall through to seed */ }
+    }
+    return seedState();
+  }
+
+  /* ---------- state ---------- */
+  var AREA_DEFAULTS = ["Sleep", "Movement", "Nutrition", "Focus", "Mindset", "Relationships", "Finances", "Digital habits"];
+  var DEFAULT_HABITS = {
+    "Sleep": ["Wake up at the same time every day", "Keep your bedroom dark", "Sleep in a cool room", "Avoid caffeine in the evening", "Wind down before bed", "Leave your phone outside the bedroom", "Get 8 hours of sleep", "Read before bed"],
+    "Movement": ["Walk 30 minutes daily", "Stretch in the morning", "Take the stairs", "Two strength sessions a week", "Hour of sport a week", "Stand and move every hour", "Evening walk after dinner", "One longer weekend workout"],
+    "Nutrition": ["Eat breakfast daily", "Vegetables at lunch", "No sugary drinks", "Protein at every meal", "Cook at home more often", "Fruit as a snack", "Last meal by 8 pm", "Water over soda"],
+    "Focus": ["Plan the day in the morning", "Single-task for 90 minutes", "Phone in another room", "Review goals every Sunday", "Two deep-work blocks daily", "Close the day with a note", "One priority per day", "Say no to one distraction"],
+    "Mindset": ["Journal for 10 minutes", "Gratitude list nightly", "Meditate for 5 minutes", "Read one chapter daily", "Limit news to once a day", "Celebrate one small win daily", "Phone-free first hour", "Weekly reflection"],
+    "Relationships": ["Call family weekly", "Message a friend daily", "One real conversation a day", "No phones at dinner", "Plan a monthly outing", "Listen fully, no multitasking", "Thank someone daily", "Quality time every weekend"],
+    "Finances": ["Track spending daily", "Auto-save on payday", "No impulse buys over ₹500", "Review budget weekly", "Cook instead of ordering in", "Build savings monthly", "One no-spend day a week", "Read one finance article weekly"],
+    "Digital habits": ["No phone first hour", "App limits on social media", "Phone charges outside bedroom", "Two hours for hobbies weekly", "Notifications off", "One screen-free evening a week", "Read instead of scrolling", "Digital sunset at 10 pm"]
+  };
+
+  function seedState(){
+    return {
+      center: "2027 is my best year yet",
+      seeded: true,
+      areas: AREA_DEFAULTS.map(function(n){
+        return { name: n, habits: DEFAULT_HABITS[n].slice(), example: true };
+      })
+    };
+  }
+  function normalize(s){
+    var out = {
+      center: typeof s.center === "string" ? s.center : "",
+      seeded: !!s.seeded,
+      areas: []
+    };
+    for (var i = 0; i < AREA_COUNT; i++) {
+      var a = (s.areas && s.areas[i]) || {};
+      var habits = [];
+      for (var j = 0; j < 8; j++) habits.push(a.habits && typeof a.habits[j] === "string" ? a.habits[j] : "");
+      out.areas.push({ name: typeof a.name === "string" ? a.name : "", habits: habits, example: !!a.example });
+    }
+    return out;
+  }
+
+  var state = load();
+  var ui = { view: "board", activeArea: 0, pendingDelete: false };
+
+  /* ---------- utils ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function filledCount(area){ return area.habits.filter(function(h){ return h.trim() !== ""; }).length; }
+  function totalFilled(){ return state.areas.reduce(function(s, a){ return s + filledCount(a); }, 0); }
+  function areaLabel(i){ return state.areas[i].name.trim() || "Area " + (i + 1); }
+  function habitIndex(sx, sy){
+    var order = [0, 1, 2, 3, -1, 4, 5, 6, 7];
+    return order[sy * 3 + sx];
+  }
+
+  /* ---------- rendering ---------- */
+  function renderSummary(){
+    var withName = state.areas.filter(function(a){ return a.name.trim() !== ""; }).length;
+    var done = state.areas.filter(function(a){ return filledCount(a) === 8; }).length;
+    var tiles = [
+      { num: totalFilled() + " / 64", lbl: "habit boxes filled" },
+      { num: withName + " / 8", lbl: "areas named" },
+      { num: done + " / 8", lbl: "complete squares" },
+      { num: filledCount(state.areas[ui.activeArea]) + " / 8", lbl: "in “" + areaLabel(ui.activeArea) + "”" }
+    ];
+    $("summaryTiles").innerHTML = tiles.map(function(t){
+      return '<div class="tile"><div class="num">' + esc(t.num) + '</div><div class="lbl">' + esc(t.lbl) + "</div></div>";
+    }).join("");
+  }
+
+  function renderTabs(){
+    $("areaTabs").innerHTML = state.areas.map(function(a, i){
+      var n = filledCount(a);
+      return '<button type="button" role="tab" aria-selected="' + (i === ui.activeArea) + '" class="area-tab' + (i === ui.activeArea ? " active" : "") +
+        '" data-action="select-area" data-index="' + i + '">' +
+        '<span class="mini-dot' + (n ? "" : " empty") + '" aria-hidden="true"></span>' + esc(areaLabel(i)) +
+        '<span class="cnt" aria-label="' + n + ' of 8 filled">' + n + "/8</span></button>";
+    }).join("");
+  }
+
+  function renderBoardChips(){
+    $("boardChips").innerHTML = state.areas.map(function(a, i){
+      var n = filledCount(a);
+      return '<button type="button" class="area-tab" data-action="open-area" data-index="' + i +
+        '" aria-label="Write habits for ' + esc(areaLabel(i)) + ' big">' +
+        '<span class="mini-dot' + (n ? "" : " empty") + '" aria-hidden="true"></span>' + esc(areaLabel(i)) +
+        '<span class="cnt">' + n + "/8</span></button>";
+    }).join("");
+  }
+
+  function renderFocus(){
+    var a = state.areas[ui.activeArea];
+    var cells = [];
+    a.habits.slice(0, 4).forEach(function(h, i){
+      cells.push('<div class="cell"><textarea rows="2" data-habit data-area="' + ui.activeArea + '" data-index="' + i +
+        '" placeholder="Write a simple habit…" aria-label="Habit ' + (i + 1) + '">' + esc(h) + "</textarea></div>");
+    });
+    cells.push('<div class="cell center-cell"><input type="text" data-areaname data-area="' + ui.activeArea +
+      '" value="' + esc(a.name) + '" placeholder="Area name" aria-label="Area name" maxlength="28"></div>');
+    a.habits.slice(4).forEach(function(h, i){
+      cells.push('<div class="cell"><textarea rows="2" data-habit data-area="' + ui.activeArea + '" data-index="' + (i + 4) +
+        '" placeholder="Write a simple habit…" aria-label="Habit ' + (i + 5) + '">' + esc(h) + "</textarea></div>");
+    });
+    $("focusGrid").innerHTML = cells.join("");
+    var n = filledCount(a);
+    $("focusMeta").innerHTML =
+      '<span class="pill' + (n === 8 ? " good" : "") + '">' + n + " of 8 habits written</span>" +
+      '<span class="pill">Area ' + (ui.activeArea + 1) + " of 8</span>" +
+      (a.example ? '<span class="pill">Example square — rewrite it as yours</span>' : "");
+    $("prevAreaBtn").disabled = ui.activeArea === 0;
+    $("nextAreaBtn").disabled = ui.activeArea === AREA_COUNT - 1;
+  }
+
+  function renderBoard(){
+    var cells = [];
+    for (var by = 0; by < 3; by++) {
+      for (var bx = 0; bx < 3; bx++) {
+        var areaIdx = BLOCK_AREA[by * 3 + bx];
+        var isCenterBlock = areaIdx === null;
+        for (var sy = 0; sy < 3; sy++) {
+          for (var sx = 0; sx < 3; sx++) {
+            var cls = "bcell";
+            if (sx === 2 && bx < 2) cls += " block-right";
+            if (sy === 2 && by < 2) cls += " block-bottom";
+            if (bx === 0 && by === 0 && sx === 0 && sy === 0) cls += " block-tl";
+            if (bx === 2 && by === 0 && sx === 2 && sy === 0) cls += " block-tr";
+            if (bx === 0 && by === 2 && sx === 0 && sy === 2) cls += " block-bl";
+            if (bx === 2 && by === 2 && sx === 2 && sy === 2) cls += " block-br";
+            if (isCenterBlock && sx === 1 && sy === 1) {
+              cells.push('<div class="' + cls + ' center-cell"><textarea rows="3" data-center data-boardcenter placeholder="Write your center statement…" ' +
+                'aria-label="Center statement">' + esc(state.center) + "</textarea></div>");
+            } else if (isCenterBlock) {
+              var la = BLOCK_AREA[sy * 3 + sx];
+              cells.push('<div class="' + cls + ' bcell-label"><span data-label-for="' + la +
+                '" title="Mirrors the “' + esc(areaLabel(la)) + '” square">' + esc(areaLabel(la)) + "</span></div>");
+            } else if (sx === 1 && sy === 1) {
+              cells.push('<div class="' + cls + ' bcell-name"><input type="text" data-boardname data-area="' + areaIdx +
+                '" value="' + esc(state.areas[areaIdx].name) + '" maxlength="28" placeholder="Area name" ' +
+                'aria-label="Area name ' + esc(areaLabel(areaIdx)) + ' (double-click to write habits big)" title="Double-click to write this area big"></div>');
+            } else {
+              var hi = habitIndex(sx, sy);
+              cells.push('<div class="' + cls + '"><textarea rows="2" data-boardhabit data-area="' + areaIdx + '" data-index="' + hi +
+                '" placeholder="…" aria-label="Habit box in ' + esc(areaLabel(areaIdx)) + '">' + esc(state.areas[areaIdx].habits[hi]) + "</textarea></div>");
+            }
+          }
+        }
+      }
+    }
+    $("boardGrid").innerHTML = cells.join("");
+  }
+
+  function renderSteps(){
+    var centerDone = state.center.trim() !== "";
+    var namesDone = state.areas.every(function(a){ return a.name.trim() !== ""; });
+    var habitsDone = state.areas.every(function(a){ return filledCount(a) === 8; });
+    function step(num, title, body, done){
+      return '<li class="' + (done ? "done-step" : "") + '"><span class="n" aria-hidden="true">' + (done ? "✓" : num) +
+        '</span><span class="t"><strong>' + esc(title) + "</strong> — " + esc(body) + "</span></li>";
+    }
+    $("stepsList").innerHTML = [
+      step(1, "Pick your 8 areas", "Sleep, Movement, Nutrition, Focus, Mindset, Relationships, Finances, Digital habits — or rename any of them.", namesDone),
+      step(2, "Write your center statement", "“2027 is my best year yet.” One line that claims the year.", centerDone),
+      step(3, "Name each area's center square", "Every square has its area name in red in the middle.", namesDone),
+      step(4, "Fill the 8 boxes around each name", "Eight simple habits per area — actions you can control. " + totalFilled() + " of 64 written.", habitsDone),
+      step(5, "Live the board", "Review weekly, tick off days, and let the squares fill your year.", false)
+    ].join("");
+  }
+
+  function renderBanner(){
+    var el = $("examplesBanner");
+    var has = state.areas.some(function(a){ return a.example; });
+    if (!has) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="banner"><p><strong>Your board is pre-filled with examples.</strong> Rewrite the habits in your own words, or clear everything from Backup &amp; reset.</p>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-action="clear-examples">Clear examples</button></div>';
+  }
+
+  function renderReset(){
+    var el = $("resetZone");
+    if (ui.pendingDelete) {
+      el.innerHTML = '<div class="confirm-row" role="group" aria-label="Confirm erase">' +
+        '<span class="msg">Erase the whole board and start blank? This cannot be undone.</span>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-erase">Yes, erase everything</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="cancel-erase">Keep my board</button></div>';
+    } else {
+      el.innerHTML = '<div class="row"><button type="button" class="btn btn-ghost btn-sm" data-action="ask-erase">Erase board and start over</button></div>';
+    }
+  }
+
+  function renderAll(){
+    renderSummary(); renderTabs(); renderBoardChips(); renderFocus(); renderBoard(); renderSteps(); renderBanner(); renderReset();
+    $("viewBtnFocus").setAttribute("aria-pressed", ui.view === "focus" ? "true" : "false");
+    $("viewBtnBoard").setAttribute("aria-pressed", ui.view === "board" ? "true" : "false");
+    $("focusWrap").hidden = ui.view !== "focus";
+    $("boardWrap").hidden = ui.view !== "board";
+    $("boardHint").textContent = ui.view === "board"
+      ? "The full 9×9 board, like the carousel. Write in any box; double-click a red name to open that square big."
+      : "Writing in the center square of “" + areaLabel(ui.activeArea) + "”. Use the tabs to move between areas.";
+  }
+
+  /* ---------- sync helpers ---------- */
+  function syncBoardText(areaIdx, habitIdx, val){
+    var els = document.querySelectorAll('[data-boardhabit][data-area="' + areaIdx + '"][data-index="' + habitIdx + '"]');
+    els.forEach(function(x){ if (x.value !== val) x.value = val; });
+  }
+  function syncFocusText(areaIdx, habitIdx, val){
+    var els = document.querySelectorAll('[data-habit][data-area="' + areaIdx + '"][data-index="' + habitIdx + '"]');
+    els.forEach(function(x){ if (x.value !== val) x.value = val; });
+  }
+  function syncName(areaIdx, val){
+    document.querySelectorAll('[data-boardname][data-area="' + areaIdx + '"]').forEach(function(x){ if (x.value !== val) x.value = val; });
+    document.querySelectorAll('[data-areaname][data-area="' + areaIdx + '"]').forEach(function(x){ if (x.value !== val) x.value = val; });
+    document.querySelectorAll('[data-label-for="' + areaIdx + '"]').forEach(function(el){ el.textContent = val.trim() || ("Area " + (areaIdx + 1)); });
+  }
+  function renderSummaryLight(){ renderSummary(); renderSteps(); renderTabs(); renderBoardChips(); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("input", function(e){
+    var el = e.target;
+    if (el.hasAttribute("data-habit")) {
+      var a = parseInt(el.getAttribute("data-area"), 10);
+      var i = parseInt(el.getAttribute("data-index"), 10);
+      state.areas[a].habits[i] = el.value;
+      saveSoon(); syncBoardText(a, i, el.value); renderSummaryLight();
+    } else if (el.hasAttribute("data-areaname")) {
+      var b = parseInt(el.getAttribute("data-area"), 10);
+      state.areas[b].name = el.value;
+      state.areas[b].example = false;
+      saveSoon(); syncName(b, el.value); renderSummaryLight();
+    } else if (el.hasAttribute("data-center")) {
+      state.center = el.value;
+      saveSoon(); renderSteps();
+    } else if (el.hasAttribute("data-boardhabit")) {
+      var c = parseInt(el.getAttribute("data-area"), 10);
+      var j = parseInt(el.getAttribute("data-index"), 10);
+      if (isNaN(c) || c < 0) return;
+      state.areas[c].habits[j] = el.value;
+      saveSoon(); syncFocusText(c, j, el.value); renderSummaryLight();
+    } else if (el.hasAttribute("data-boardname")) {
+      var d = parseInt(el.getAttribute("data-area"), 10);
+      state.areas[d].name = el.value;
+      state.areas[d].example = false;
+      saveSoon(); syncName(d, el.value); renderSummaryLight();
+    }
+  });
+
+  document.addEventListener("focusout", function(e){
+    var el = e.target;
+    if (!el.hasAttribute) return;
+    var attr = el.hasAttribute("data-habit") ? "data-habit" : (el.hasAttribute("data-boardhabit") ? "data-boardhabit" : null);
+    if (!attr) return;
+    var a = parseInt(el.getAttribute("data-area"), 10);
+    var i = parseInt(el.getAttribute("data-index"), 10);
+    if (state.areas[a] && state.areas[a].habits[i].trim() !== "") {
+      state.areas[a].example = false;
+      saveSoon(); renderBanner();
+    }
+  });
+
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!t) return;
+    var action = t.getAttribute("data-action");
+    if (action === "select-area") {
+      ui.activeArea = parseInt(t.getAttribute("data-index"), 10);
+      renderTabs(); renderFocus(); renderSummary();
+    } else if (action === "open-area") {
+      ui.activeArea = parseInt(t.getAttribute("data-index"), 10);
+      ui.view = "focus";
+      renderAll();
+      var f = document.querySelector("[data-areaname]");
+      if (f) f.focus();
+    } else if (action === "clear-examples") {
+      state.areas.forEach(function(a){ a.name = ""; a.habits = ["", "", "", "", "", "", "", ""]; a.example = false; });
+      state.center = "";
+      state.seeded = false;
+      save(); renderAll();
+    } else if (action === "ask-erase") {
+      ui.pendingDelete = true; renderReset();
+    } else if (action === "cancel-erase") {
+      ui.pendingDelete = false; renderReset();
+    } else if (action === "confirm-erase") {
+      state.areas.forEach(function(a){ a.name = ""; a.habits = ["", "", "", "", "", "", "", ""]; a.example = false; });
+      state.center = ""; state.seeded = false;
+      ui.pendingDelete = false;
+      save(); renderAll();
+    }
+  });
+
+  /* double-click a red area name on the board -> open that square big */
+  document.addEventListener("dblclick", function(e){
+    var el = e.target.closest ? e.target.closest("[data-boardname]") : null;
+    if (!el) return;
+    var d = parseInt(el.getAttribute("data-area"), 10);
+    if (!isNaN(d)) { ui.activeArea = d; ui.view = "focus"; renderAll(); }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    var el = e.target;
+    if (el && el.hasAttribute && el.hasAttribute("data-areaname")) {
+      e.preventDefault();
+      var all = Array.prototype.slice.call(document.querySelectorAll("[data-habit]"));
+      var active = document.querySelectorAll('[data-habit][data-area="' + ui.activeArea + '"]');
+      if (active.length) active[0].focus();
+    }
+  });
+
+  /* view switch */
+  function setView(v){ ui.view = v; renderAll(); }
+  $("viewBtnFocus").addEventListener("click", function(){ setView("focus"); });
+  $("viewBtnBoard").addEventListener("click", function(){ setView("board"); });
+  $("printBtn").addEventListener("click", function(){
+    var prev = ui.view;
+    ui.view = "board"; renderAll();
+    setTimeout(function(){ window.print(); ui.view = prev; renderAll(); }, 60);
+  });
+  $("prevAreaBtn").addEventListener("click", function(){
+    if (ui.activeArea > 0) { ui.activeArea--; renderTabs(); renderFocus(); renderSummary(); }
+  });
+  $("nextAreaBtn").addEventListener("click", function(){
+    if (ui.activeArea < AREA_COUNT - 1) { ui.activeArea++; renderTabs(); renderFocus(); renderSummary(); }
+  });
+
+  /* backup / import */
+  function backupMsg(text, ok){
+    var m = $("backupMsg");
+    m.textContent = text;
+    m.className = ok ? "ok-text" : "error-text";
+  }
+  $("copyBackupBtn").addEventListener("click", function(){
+    var json = JSON.stringify(state, null, 2);
+    var ta = $("backupText");
+    ta.value = json;
+    function fallback(){
+      ta.focus(); ta.select();
+      backupMsg("Copy was blocked by the browser — the backup is selected in the box above. Press Ctrl+C (or Cmd+C) to copy it.", false);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(function(){
+        backupMsg("Backup copied. Paste it somewhere safe, then paste it back here to restore.", true);
+      }, fallback);
+    } else fallback();
+  });
+  $("importBtn").addEventListener("click", function(){
+    var raw = $("backupText").value.trim();
+    if (!raw) { backupMsg("Paste a backup into the box first, then choose Import.", false); return; }
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (err) { backupMsg("That does not look like a backup — the text could not be read as JSON. Paste the whole backup again.", false); return; }
+    if (!parsed || !Array.isArray(parsed.areas) || parsed.areas.length !== AREA_COUNT) {
+      backupMsg("That backup does not have the 8-area board format. Nothing was changed.", false); return;
+    }
+    state = normalize(parsed);
+    ui.pendingDelete = false;
+    save(); renderAll();
+    backupMsg("Backup imported — " + totalFilled() + " of 64 habit boxes restored.", true);
+  });
+
+  /* ---------- init ---------- */
+  $("todayLine").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  if (!storageOK) $("storageNote").hidden = false;
+  renderAll();
+})();
+</script>
+</body>
+</html>
